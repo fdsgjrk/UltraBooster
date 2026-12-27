@@ -13,12 +13,12 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("UltraBooster")]
-[assembly: AssemblyDescription("Pro Gaming Optimizer & System Utility v2.0")]
+[assembly: AssemblyDescription("Pro Gaming Optimizer & System Utility v2.1")]
 [assembly: AssemblyCompany("fdsgjrk")]
 [assembly: AssemblyProduct("UltraBooster")]
 [assembly: AssemblyCopyright("Copyright © 2026-2027 fdsgjrk")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.0")]
 
 namespace UltraBooster
 {
@@ -349,7 +349,7 @@ namespace UltraBooster
         public MainForm()
         {
             DoubleBuffered = true;
-            Text = "UltraBooster v2.0";
+            Text = "UltraBooster v2.1";
             Size = new Size(1240, 740);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = bgMain;
@@ -368,7 +368,7 @@ namespace UltraBooster
             };
             titleLbl = new Label
             {
-                Text = "UltraBooster  v2.0  —  Major Release (New Year 2027)",
+                Text = "UltraBooster  v2.1  —  Network Pack (Minor Update)",
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold),
                 ForeColor = textDim,
                 Location = new Point(245, 15),
@@ -397,7 +397,7 @@ namespace UltraBooster
                 BottomLine = Color.Transparent
             };
             logoLbl = new Label { Text = "UB  UltraBooster", Font = new Font("Segoe UI", 14f, FontStyle.Bold), ForeColor = accent, Location = new Point(20, 12), AutoSize = true, BackColor = Color.Transparent };
-            verLbl = new Label { Text = "❄  MAJOR  v2.0", Font = new Font("Segoe UI", 8f, FontStyle.Bold), ForeColor = accent2, Location = new Point(20, 38), AutoSize = true, BackColor = Color.Transparent };
+            verLbl = new Label { Text = "❄  NETWORK PACK  v2.1", Font = new Font("Segoe UI", 8f, FontStyle.Bold), ForeColor = accent2, Location = new Point(20, 38), AutoSize = true, BackColor = Color.Transparent };
             side.Controls.Add(logoLbl);
             side.Controls.Add(verLbl);
 
@@ -500,7 +500,7 @@ namespace UltraBooster
             snowTimer.Start();
 
             UpdateNav();
-            Ok(T("Готов к работе [v2.0 Major Release].", "Готовий до роботи [v2.0 Major Release].", "Ready [v2.0 Major Release]."));
+            Ok(T("Готов к работе [v2.1 Network Pack].", "Готовий до роботи [v2.1 Network Pack].", "Ready [v2.1 Network Pack]."));
             Tab(0);
         }
 
@@ -746,11 +746,11 @@ namespace UltraBooster
             }
 
             Panel log = Card(648, 62, 286, 332);
-            log.Controls.Add(new Label { Text = "❄  Major Release v2.0", Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = accent, Location = new Point(20, 16), AutoSize = true, BackColor = Color.Transparent });
+            log.Controls.Add(new Label { Text = "❄  Network Pack v2.1", Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = accent, Location = new Point(20, 16), AutoSize = true, BackColor = Color.Transparent });
             string notes = T(
-                "• Полный редизайн UI v2.0:\n   плавные анимации, градиенты, иконки\n\n• Вкладка «Оптимизация»: все твики\n   раздельно, без «1 клик»\n\n• Отключение оверлеев и\n   аппаратного ускорения\n\n• 17 твиков Windows + Unpark CPU\n\n• Расширенная Сеть: DNS, сброс,\n   17 TCP/IP твиков, 24 сервера",
-                "• Повний редизайн UI v2.0:\n   плавні анімації, градієнти, іконки\n\n• Вкладка «Оптимізація»: всі твіки\n   роздільно, без «1 клік»\n\n• Вимкнення оверлеїв та\n   апаратного прискорення\n\n• 17 твіків Windows + Unpark CPU\n\n• Розширена Мережа: DNS, скидання,\n   17 TCP/IP твіків, 24 сервери",
-                "• Full UI v2.0 redesign:\n   smooth animations, gradients, icons\n\n• Optimization tab: all tweaks\n   split, no '1-click' buttons\n\n• Disable all overlays &\n   hardware acceleration\n\n• 17 Windows tweaks + Unpark CPU\n\n• Expanded Network: DNS, reset,\n   17 TCP/IP tweaks, 24 servers"
+                "• NEW в v2.1 (Network Pack):\n   NIC Power Save off\n   NetBIOS off\n   DNS over HTTPS (DoH)\n   Fix TCP Autotuning\n   DNS Cache optimize\n   ICMP Redirects off\n   Show netsh tcp global\n\n• Всё из v2.0 сохранено:\n   17 твиков Windows, CS2, Roblox,\n   24 сервера пинга, Input Lag",
+                "• NEW у v2.1 (Network Pack):\n   NIC Power Save off\n   NetBIOS off\n   DNS over HTTPS (DoH)\n   Fix TCP Autotuning\n   DNS Cache optimize\n   ICMP Redirects off\n   Show netsh tcp global\n\n• Все з v2.0 збережено:\n   17 твіків Windows, CS2, Roblox,\n   24 сервери пінгу, Input Lag",
+                "• NEW in v2.1 (Network Pack):\n   NIC Power Save off\n   NetBIOS off\n   DNS over HTTPS (DoH)\n   Fix TCP Autotuning\n   DNS Cache optimize\n   ICMP Redirects off\n   Show netsh tcp global\n\n• All from v2.0 preserved:\n   17 Windows tweaks, CS2, Roblox,\n   24 ping servers, Input Lag"
             );
             log.Controls.Add(new Label { Text = notes, Font = new Font("Segoe UI", 9f), ForeColor = textMain, Location = new Point(20, 48), Size = new Size(250, 274), BackColor = Color.Transparent });
             content.Controls.Add(log);

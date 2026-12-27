@@ -296,6 +296,129 @@ namespace UltraBooster
             catch { Ok("Ошибка при отключении FSO."); }
         }
 
+        // ==================== ADVANCED NETWORK TWEAKS ====================
+        void DisableNicPowerSave()
+        {
+            try
+            {
+                using (RegistryKey baseKey = Registry.LocalMachine.OpenSubKey(
+                    @"SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002bE10318}", false))
+                {
+                    if (baseKey == null) { Ok("Ключ сетевых адаптеров не найден."); return; }
+                    int changed = 0;
+                    foreach (string subName in baseKey.GetSubKeyNames())
+                    {
+                        using (RegistryKey sub = baseKey.OpenSubKey(subName, true))
+                        {
+                            if (sub == null) continue;
+                            object val = sub.GetValue("PnPCapabilities");
+                            if (val != null)
+                            {
+                                int cur = Convert.ToInt32(val);
+                                if ((cur & 0x18) != 0x18)
+                                {
+                                    sub.SetValue("PnPCapabilities", cur | 0x18, RegistryValueKind.DWord);
+                                    changed++;
+                                }
+                            }
+                        }
+                    }
+                    Ok(T("Энергосбережение NIC отключено (адаптеров: " + changed + ").",
+                         "Енергозбереження NIC вимкнено (адаптерів: " + changed + ").",
+                         "NIC power save disabled (adapters: " + changed + ")."));
+                }
+            }
+            catch (Exception ex) { Ok("Ошибка NIC power save: " + ex.Message); }
+        }
+
+        void DisableNetBios()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(
+                    @"SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces", true))
+                {
+                    if (key == null) { Ok("Ключ NetBT не найден."); return; }
+                    int changed = 0;
+                    foreach (string subName in key.GetSubKeyNames())
+                    {
+                        using (RegistryKey sub = key.OpenSubKey(subName, true))
+                        {
+                            if (sub == null) continue;
+                            sub.SetValue("NetbiosOptions", 2, RegistryValueKind.DWord);
+                            changed++;
+                        }
+                    }
+                    Ok(T("NetBIOS over TCP/IP отключён (интерфейсов: " + changed + ").",
+                         "NetBIOS over TCP/IP вимкнено (інтерфейсів: " + changed + ").",
+                         "NetBIOS over TCP/IP disabled (interfaces: " + changed + ")."));
+                }
+            }
+            catch (Exception ex) { Ok("Ошибка NetBIOS: " + ex.Message); }
+        }
+
+        void EnableDoH()
+        {
+            try
+            {
+                Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters",
+                    "EnableAutoDoh", 2, RegistryValueKind.DWord);
+                Ok(T("DoH включён (EnableAutoDoh=2). Перезагрузите ПК или службу Dnscache.",
+                     "DoH увімкнено (EnableAutoDoh=2). Перезавантажте ПК або службу Dnscache.",
+                     "DoH enabled (EnableAutoDoh=2). Reboot PC or Dnscache service."));
+            }
+            catch (Exception ex) { Ok("Ошибка DoH: " + ex.Message); }
+        }
+
+        void FixTcpAutotuning()
+        {
+            try
+            {
+                Cmd("netsh int tcp set global autotuninglevel=normal");
+                Ok(T("Receive Window Auto-Tuning = normal.", "Receive Window Auto-Tuning = normal.", "Receive Window Auto-Tuning = normal."));
+            }
+            catch (Exception ex) { Ok("Ошибка autotuning: " + ex.Message); }
+        }
+
+        void OptimizeDnsCache()
+        {
+            try
+            {
+                Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters",
+                    "MaxCacheTTL", 86400, RegistryValueKind.DWord);
+                Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters",
+                    "MaxNegativeCacheTtl", 0, RegistryValueKind.DWord);
+                Ok(T("DNS-кэш оптимизирован (MaxCacheTTL=86400, Negative=0).",
+                     "DNS-кеш оптимізовано (MaxCacheTTL=86400, Negative=0).",
+                     "DNS cache optimized (MaxCacheTTL=86400, Negative=0)."));
+            }
+            catch (Exception ex) { Ok("Ошибка DNS cache: " + ex.Message); }
+        }
+
+        void DisableIcmpRedirects()
+        {
+            try
+            {
+                Cmd("netsh int ip set global icmpredirects=disabled");
+                Ok(T("ICMP Redirects отключены.", "ICMP Redirects вимкнено.", "ICMP Redirects disabled."));
+            }
+            catch (Exception ex) { Ok("Ошибка ICMP: " + ex.Message); }
+        }
+
+        void ShowTcpGlobal()
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe", "/c netsh int tcp show global & pause")
+                {
+                    UseShellExecute = true,
+                    Verb = "runas"
+                };
+                Process.Start(psi);
+            }
+            catch { Ok("Не удалось открыть окно netsh."); }
+        }
+
         // ==================== NETWORK ====================
         void Net()
         {
@@ -370,6 +493,51 @@ namespace UltraBooster
             content.Controls.Add(tcpCard);
             y += 292;
 
+            // ========== NEW ADVANCED NETWORK TWEAKS ==========
+            SingleRow(y, T("Отключить энергосбережение сетевого адаптера", "Вимкнути енергозбереження мережевого адаптера", "Disable NIC Power Save"),
+                T("Снимает галочку «Разрешить отключение устройства для экономии энергии». Убирает микро-лаги сети.", "Знімає прапорець «Дозволити відключення пристрою для економії енергії». Прибирає мікро-лаги мережі.", "Unchecks 'Allow the computer to turn off this device to save power'. Removes network micro-stutters."),
+                T("Отключить", "Вимкнути", "Disable"), Risk.Safe,
+                () => RunWithBusy(T("NIC power save...", "NIC power save...", "NIC power save..."), () => DisableNicPowerSave()));
+            y += 86;
+
+            SingleRow(y, T("Отключить NetBIOS over TCP/IP", "Вимкнути NetBIOS over TCP/IP", "Disable NetBIOS over TCP/IP"),
+                T("Убирает legacy-протокол, создающий фоновый шум в локальной сети.", "Прибирає legacy-протокол, що створює фоновий шум у локальній мережі.", "Removes legacy protocol causing background noise on LAN."),
+                T("Отключить", "Вимкнути", "Disable"), Risk.Safe,
+                () => RunWithBusy(T("NetBIOS...", "NetBIOS...", "NetBIOS..."), () => DisableNetBios()));
+            y += 86;
+
+            Row(y, T("DNS over HTTPS (DoH)", "DNS over HTTPS (DoH)", "DNS over HTTPS (DoH)"),
+                T("Шифрует DNS-запросы через HTTPS. На некоторых роутерах может ломать интернет.", "Шифрує DNS-запити через HTTPS. На деяких роутерах може ламати інтернет.", "Encrypts DNS queries via HTTPS. May break internet on some routers."),
+                Risk.Experimental,
+                () => RunWithBusy(T("DoH...", "DoH...", "DoH..."), () => EnableDoH()),
+                () => { RegDel(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters", "EnableAutoDoh"); Ok("DoH отключён."); });
+            y += 86;
+
+            SingleRow(y, T("Проверить/исправить TCP Autotuning", "Перевірити/виправити TCP Autotuning", "Fix TCP Autotuning"),
+                T("Возвращает Receive Window Auto-Tuning в normal, если он был отключён.", "Повертає Receive Window Auto-Tuning у normal, якщо він був вимкнений.", "Restores Receive Window Auto-Tuning to normal if disabled."),
+                T("Исправить", "Виправити", "Fix"), Risk.Safe,
+                () => RunWithBusy(T("Autotuning...", "Autotuning...", "Autotuning..."), () => FixTcpAutotuning()));
+            y += 86;
+
+            SingleRow(y, T("Оптимизировать DNS-кэш", "Оптимізувати DNS-кеш", "Optimize DNS Cache"),
+                T("Увеличивает TTL успешного кэша и обнуляет негативный кэш — быстрее повторные запросы.", "Збільшує TTL успішного кешу та обнуляє негативний кеш — швидші повторні запити.", "Increases positive cache TTL and zeroes negative cache — faster repeat lookups."),
+                T("Оптимизировать", "Оптимізувати", "Optimize"), Risk.Safe,
+                () => RunWithBusy(T("DNS cache...", "DNS cache...", "DNS cache..."), () => OptimizeDnsCache()));
+            y += 86;
+
+            SingleRow(y, T("Отключить ICMP Redirects", "Вимкнути ICMP Redirects", "Disable ICMP Redirects"),
+                T("Убирает служебные пакеты перенаправления. На сложных сетях может чуть ухудшить маршрутизацию.", "Прибирає службові пакети перенаправлення. На складних мережах може трохи погіршити маршрутизацію.", "Removes ICMP redirect packets. May slightly affect routing on complex networks."),
+                T("Отключить", "Вимкнути", "Disable"), Risk.Experimental,
+                () => RunWithBusy(T("ICMP Redirects...", "ICMP Redirects...", "ICMP Redirects..."), () => DisableIcmpRedirects()));
+            y += 86;
+
+            SingleRow(y, T("Показать текущие TCP-параметры (netsh)", "Показати поточні TCP-параметри (netsh)", "Show current TCP parameters (netsh)"),
+                T("Открывает окно cmd с выводом netsh int tcp show global.", "Відкриває вікно cmd з виводом netsh int tcp show global.", "Opens cmd window with netsh int tcp show global output."),
+                T("Показать", "Показати", "Show"), Risk.Safe,
+                () => ShowTcpGlobal());
+            y += 86;
+
+            // ========== PING ==========
             Panel pc = Card(28, y, 895, 310);
             Label poL = new Label { Text = T("Нажмите «Замерить пинг» для проверки 24 серверов...", "Натисніть «Заміряти пінг» для перевірки 24 серверів...", "Click «Check Ping» to test 24 servers..."), Font = new Font("Consolas", 9f), ForeColor = textMain, Location = new Point(20, 62), Size = new Size(425, 230), BackColor = Color.Transparent };
             Label poR = new Label { Text = "", Font = new Font("Consolas", 9f), ForeColor = textMain, Location = new Point(455, 62), Size = new Size(425, 230), BackColor = Color.Transparent };
