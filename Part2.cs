@@ -187,7 +187,6 @@ namespace UltraBooster
                 });
         }
 
-        // ==================== CS2 HELPERS ====================
         void ApplyCs2LaunchOptions()
         {
             try
@@ -240,7 +239,6 @@ namespace UltraBooster
             catch { Ok("Ошибка при отключении FSO."); }
         }
 
-        // ==================== ROBLOX HELPERS ====================
         void ApplyRobloxFastFlags()
         {
             try
@@ -296,7 +294,6 @@ namespace UltraBooster
             catch { Ok("Ошибка при отключении FSO."); }
         }
 
-        // ==================== ADVANCED NETWORK TWEAKS ====================
         void DisableNicPowerSave()
         {
             try
@@ -419,7 +416,6 @@ namespace UltraBooster
             catch { Ok("Не удалось открыть окно netsh."); }
         }
 
-        // ==================== NETWORK ====================
         void Net()
         {
             content.Controls.Add(new Label { Text = T("Сеть, DNS, Интернет и Пинг (24 сервера)", "Мережа, DNS, Інтернет та Пінг (24 сервери)", "Network, DNS, Internet & Ping (24 servers)"), Font = new Font("Segoe UI", 16f, FontStyle.Bold), ForeColor = textMain, Location = new Point(28, 18), AutoSize = true, BackColor = Color.Transparent });
@@ -493,7 +489,6 @@ namespace UltraBooster
             content.Controls.Add(tcpCard);
             y += 292;
 
-            // ========== NEW ADVANCED NETWORK TWEAKS ==========
             SingleRow(y, T("Отключить энергосбережение сетевого адаптера", "Вимкнути енергозбереження мережевого адаптера", "Disable NIC Power Save"),
                 T("Снимает галочку «Разрешить отключение устройства для экономии энергии». Убирает микро-лаги сети.", "Знімає прапорець «Дозволити відключення пристрою для економії енергії». Прибирає мікро-лаги мережі.", "Unchecks 'Allow the computer to turn off this device to save power'. Removes network micro-stutters."),
                 T("Отключить", "Вимкнути", "Disable"), Risk.Safe,
@@ -537,7 +532,6 @@ namespace UltraBooster
                 () => ShowTcpGlobal());
             y += 86;
 
-            // ========== PING ==========
             Panel pc = Card(28, y, 895, 310);
             Label poL = new Label { Text = T("Нажмите «Замерить пинг» для проверки 24 серверов...", "Натисніть «Заміряти пінг» для перевірки 24 серверів...", "Click «Check Ping» to test 24 servers..."), Font = new Font("Consolas", 9f), ForeColor = textMain, Location = new Point(20, 62), Size = new Size(425, 230), BackColor = Color.Transparent };
             Label poR = new Label { Text = "", Font = new Font("Consolas", 9f), ForeColor = textMain, Location = new Point(455, 62), Size = new Size(425, 230), BackColor = Color.Transparent };
@@ -659,6 +653,83 @@ namespace UltraBooster
                 Risk.Experimental,
                 () => { Reg(Registry.CurrentUser, @"Control Panel\Accessibility\StickyKeys", "Flags", "506", RegistryValueKind.String); Reg(Registry.CurrentUser, @"Control Panel\Accessibility\Keyboard Response", "Flags", "122", RegistryValueKind.String); Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\kbdclass\Parameters", "KeyboardDataQueueSize", 32, RegistryValueKind.DWord); Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\mouclass\Parameters", "MouseDataQueueSize", 32, RegistryValueKind.DWord); Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 38, RegistryValueKind.DWord); Reg(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 0, RegistryValueKind.DWord); Ok(T("Твики Input Lag применены! Перезагрузите ПК.", "Твіки Input Lag застосовано! Перезавантажте ПК.", "Input Lag tweaks applied! Reboot PC.")); },
                 () => { Reg(Registry.CurrentUser, @"Control Panel\Accessibility\StickyKeys", "Flags", "510", RegistryValueKind.String); Reg(Registry.CurrentUser, @"Control Panel\Accessibility\Keyboard Response", "Flags", "126", RegistryValueKind.String); Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\kbdclass\Parameters", "KeyboardDataQueueSize", 100, RegistryValueKind.DWord); Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\mouclass\Parameters", "MouseDataQueueSize", 100, RegistryValueKind.DWord); Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 2, RegistryValueKind.DWord); Reg(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 1, RegistryValueKind.DWord); Ok(T("Настройки ввода возвращены!", "Налаштування введення повернуто!", "Input settings reverted!")); });
+        }
+
+        // ==================== COMING SOON ====================
+        void DriversSoon()
+        {
+            content.Controls.Add(new Label { Text = T("Драйверы GPU и панели управления", "Драйвери GPU та панелі керування", "GPU Drivers & Control Panels"), Font = new Font("Segoe UI", 16f, FontStyle.Bold), ForeColor = textMain, Location = new Point(28, 18), AutoSize = true, BackColor = Color.Transparent });
+
+            Panel card = Card(28, 62, 895, 440);
+            card.Controls.Add(new Label { Text = "🖥️", Font = new Font("Segoe UI Emoji", 56f), ForeColor = accent, Location = new Point(385, 48), AutoSize = true, BackColor = Color.Transparent });
+            card.Controls.Add(new Label { Text = T("СКОРО ВЫЙДЕТ", "НЕЗАБАРОМ", "COMING SOON"), Font = new Font("Segoe UI", 24f, FontStyle.Bold), ForeColor = accent, Location = new Point(290, 168), AutoSize = true, BackColor = Color.Transparent });
+            card.Controls.Add(new Label { Text = T("Модуль появится в обновлении v2.3", "Модуль з'явиться в оновленні v2.3", "Module will appear in update v2.3"), Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = textDim, Location = new Point(255, 220), AutoSize = true, BackColor = Color.Transparent });
+
+            string features = T(
+                "Что планируется внутри:\n\n" +
+                "   •  Информация о видеокартах (модель, версия драйвера, дата) через WMI\n" +
+                "   •  Кнопки запуска панелей: NVIDIA Control Panel, AMD Software\n" +
+                "   •  Быстрый доступ к dxdiag и Диспетчеру устройств (devmgmt.msc)\n" +
+                "   •  Безопасные твики NVIDIA (телеметрия, ShadowPlay, кэш шейдеров)\n" +
+                "   •  Проверка актуальности драйверов\n\n" +
+                "Кнопки внутри вкладки будут недоступны до релиза v2.3.",
+                "Що планується всередині:\n\n" +
+                "   •  Інформація про відеокарти (модель, версія драйвера, дата) через WMI\n" +
+                "   •  Кнопки запуску панелей: NVIDIA Control Panel, AMD Software\n" +
+                "   •  Швидкий доступ до dxdiag та Диспетчеру пристроїв (devmgmt.msc)\n" +
+                "   •  Безпечні твіки NVIDIA (телеметрія, ShadowPlay, кеш шейдерів)\n" +
+                "   •  Перевірка актуальності драйверів\n\n" +
+                "Кнопки всередині вкладки будуть недоступні до релізу v2.3.",
+                "Planned features:\n\n" +
+                "   •  GPU info (model, driver version, date) via WMI\n" +
+                "   •  Launch buttons: NVIDIA Control Panel, AMD Software\n" +
+                "   •  Quick access to dxdiag and Device Manager (devmgmt.msc)\n" +
+                "   •  Safe NVIDIA tweaks (telemetry, ShadowPlay, shader cache)\n" +
+                "   •  Driver freshness check\n\n" +
+                "Buttons inside this tab will be unavailable until v2.3."
+            );
+            card.Controls.Add(new Label { Text = features, Font = new Font("Segoe UI", 9.5f), ForeColor = textMain, Location = new Point(90, 270), Size = new Size(720, 150), BackColor = Color.Transparent });
+
+            AddRiskBadge(card, Risk.Safe);
+            content.Controls.Add(card);
+        }
+
+        void TempsSoon()
+        {
+            content.Controls.Add(new Label { Text = T("Температуры и датчики (Градусы)", "Температури та датчики (Градуси)", "Temperatures & Sensors (°C)"), Font = new Font("Segoe UI", 16f, FontStyle.Bold), ForeColor = textMain, Location = new Point(28, 18), AutoSize = true, BackColor = Color.Transparent });
+
+            Panel card = Card(28, 62, 895, 440);
+            card.Controls.Add(new Label { Text = "🌡️", Font = new Font("Segoe UI Emoji", 56f), ForeColor = accent2, Location = new Point(385, 48), AutoSize = true, BackColor = Color.Transparent });
+            card.Controls.Add(new Label { Text = T("СКОРО ВЫЙДЕТ", "НЕЗАБАРОМ", "COMING SOON"), Font = new Font("Segoe UI", 24f, FontStyle.Bold), ForeColor = accent2, Location = new Point(290, 168), AutoSize = true, BackColor = Color.Transparent });
+            card.Controls.Add(new Label { Text = T("Модуль появится в обновлении v2.5", "Модуль з'явиться в оновленні v2.5", "Module will appear in update v2.5"), Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = textDim, Location = new Point(255, 220), AutoSize = true, BackColor = Color.Transparent });
+
+            string features = T(
+                "Что планируется внутри:\n\n" +
+                "   •  Температура GPU через NVML (NVIDIA) в реальном времени\n" +
+                "   •  Температура CPU через MSAcpi_ThermalZoneTemperature (WMI)\n" +
+                "   •  Загрузка CPU и использование RAM\n" +
+                "   •  Обновление показателей каждые 2 секунды\n" +
+                "   •  Цветовой индикатор: зелёный / жёлтый / красный\n\n" +
+                "Кнопки внутри вкладки будут недоступны до релиза v2.5.",
+                "Що планується всередині:\n\n" +
+                "   •  Температура GPU через NVML (NVIDIA) у реальному часі\n" +
+                "   •  Температура CPU через MSAcpi_ThermalZoneTemperature (WMI)\n" +
+                "   •  Завантаження CPU та використання RAM\n" +
+                "   •  Оновлення показників кожні 2 секунди\n" +
+                "   •  Колірний індикатор: зелений / жовтий / червоний\n\n" +
+                "Кнопки всередині вкладки будуть недоступні до релізу v2.5.",
+                "Planned features:\n\n" +
+                "   •  GPU temperature via NVML (NVIDIA) in real time\n" +
+                "   •  CPU temperature via MSAcpi_ThermalZoneTemperature (WMI)\n" +
+                "   •  CPU load and RAM usage\n" +
+                "   •  Updates every 2 seconds\n" +
+                "   •  Color indicator: green / yellow / red\n\n" +
+                "Buttons inside this tab will be unavailable until v2.5."
+            );
+            card.Controls.Add(new Label { Text = features, Font = new Font("Segoe UI", 9.5f), ForeColor = textMain, Location = new Point(90, 270), Size = new Size(720, 150), BackColor = Color.Transparent });
+
+            AddRiskBadge(card, Risk.Safe);
+            content.Controls.Add(card);
         }
 
         void Cmd(string c) { try { var pr = Process.Start(new ProcessStartInfo("cmd.exe", "/c " + c) { CreateNoWindow = true, UseShellExecute = false }); if (pr != null) pr.WaitForExit(3000); } catch { } }

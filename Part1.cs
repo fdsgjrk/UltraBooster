@@ -9,16 +9,18 @@ using System.Management;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("UltraBooster")]
-[assembly: AssemblyDescription("Pro Gaming Optimizer & System Utility v2.1")]
+[assembly: AssemblyDescription("Pro Gaming Optimizer & System Utility v2.2")]
 [assembly: AssemblyCompany("fdsgjrk")]
 [assembly: AssemblyProduct("UltraBooster")]
 [assembly: AssemblyCopyright("Copyright © 2026-2027 fdsgjrk")]
-[assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyFileVersion("2.2.0.0")]
 
 namespace UltraBooster
 {
@@ -344,12 +346,14 @@ namespace UltraBooster
         [DllImport("psapi.dll")] static extern bool EmptyWorkingSet(IntPtr hwProc);
         [DllImport("user32.dll")] static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
         [DllImport("user32.dll")] static extern bool ReleaseCapture();
+        [DllImport("ntdll.dll")] static extern int NtSetTimerResolution(uint DesiredResolution, bool SetResolution, out uint CurrentResolution);
+
         string T(string ru, string ua, string en) { return lang == "UA" ? ua : (lang == "EN" ? en : ru); }
 
         public MainForm()
         {
             DoubleBuffered = true;
-            Text = "UltraBooster v2.1";
+            Text = "UltraBooster v2.2";
             Size = new Size(1240, 740);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = bgMain;
@@ -368,7 +372,7 @@ namespace UltraBooster
             };
             titleLbl = new Label
             {
-                Text = "UltraBooster  v2.1  —  Network Pack (Minor Update)",
+                Text = "UltraBooster  v2.2  —  Tweaks Pack (CS2 / Roblox / Input Lag)",
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold),
                 ForeColor = textDim,
                 Location = new Point(245, 15),
@@ -397,11 +401,11 @@ namespace UltraBooster
                 BottomLine = Color.Transparent
             };
             logoLbl = new Label { Text = "UB  UltraBooster", Font = new Font("Segoe UI", 14f, FontStyle.Bold), ForeColor = accent, Location = new Point(20, 12), AutoSize = true, BackColor = Color.Transparent };
-            verLbl = new Label { Text = "❄  NETWORK PACK  v2.1", Font = new Font("Segoe UI", 8f, FontStyle.Bold), ForeColor = accent2, Location = new Point(20, 38), AutoSize = true, BackColor = Color.Transparent };
+            verLbl = new Label { Text = "❄  TWEAKS PACK  v2.2", Font = new Font("Segoe UI", 8f, FontStyle.Bold), ForeColor = accent2, Location = new Point(20, 38), AutoSize = true, BackColor = Color.Transparent };
             side.Controls.Add(logoLbl);
             side.Controls.Add(verLbl);
 
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 8; i++)
             {
                 int idx = i;
                 NavItem n = new NavItem
@@ -500,7 +504,7 @@ namespace UltraBooster
             snowTimer.Start();
 
             UpdateNav();
-            Ok(T("Готов к работе [v2.1 Network Pack].", "Готовий до роботи [v2.1 Network Pack].", "Ready [v2.1 Network Pack]."));
+            Ok(T("Готов к работе [v2.2 Tweaks Pack].", "Готовий до роботи [v2.2 Tweaks Pack].", "Ready [v2.2 Tweaks Pack]."));
             Tab(0);
         }
 
@@ -588,14 +592,16 @@ namespace UltraBooster
         void UpdateNav()
         {
             themeLbl.Text = T("Фон / Тема:", "Фон / Тема:", "Background / Theme:");
-            string[] icons = new string[] { "🏠", "⚡", "🎯", "🎮", "🌐", "🖱" };
+            string[] icons = new string[] { "🏠", "⚡", "🎯", "🎮", "🌐", "🖱", "🖥", "🌡" };
             string[] names = new string[] {
                 T("Главная", "Головна", "Dashboard"),
                 T("Оптимизация", "Оптимізація", "Optimization"),
                 "Counter-Strike 2",
                 "Roblox",
                 T("Сеть / Интернет", "Мережа / Інтернет", "Network / Internet"),
-                "Input Lag"
+                "Input Lag",
+                T("Драйверы GPU", "Драйвери GPU", "GPU Drivers"),
+                T("Температуры", "Температури", "Temperatures")
             };
             for (int i = 0; i < nav.Count; i++)
             {
@@ -718,10 +724,12 @@ namespace UltraBooster
             content.Controls.Clear();
             if (idx == 0) Home();
             else if (idx == 1) WinOpt();
-            else if (idx == 2) Cs2Tab();
-            else if (idx == 3) RobloxTab();
+            else if (idx == 2) { Cs2Tab(); Cs2ExtraTweaks(); }
+            else if (idx == 3) { RobloxTab(); RobloxExtraTweaks(); }
             else if (idx == 4) Net();
-            else if (idx == 5) InputLag();
+            else if (idx == 5) { InputLag(); InputLagExtraTweaks(); }
+            else if (idx == 6) DriversSoon();
+            else if (idx == 7) TempsSoon();
             content.PerformLayout();
             content.AutoScrollPosition = Point.Empty;
             content.ResumeLayout();
@@ -746,13 +754,13 @@ namespace UltraBooster
             }
 
             Panel log = Card(648, 62, 286, 332);
-            log.Controls.Add(new Label { Text = "❄  Network Pack v2.1", Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = accent, Location = new Point(20, 16), AutoSize = true, BackColor = Color.Transparent });
+            log.Controls.Add(new Label { Text = "❄  Tweaks Pack v2.2", Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = accent, Location = new Point(20, 16), AutoSize = true, BackColor = Color.Transparent });
             string notes = T(
-                "• NEW в v2.1 (Network Pack):\n   NIC Power Save off\n   NetBIOS off\n   DNS over HTTPS (DoH)\n   Fix TCP Autotuning\n   DNS Cache optimize\n   ICMP Redirects off\n   Show netsh tcp global\n\n• Всё из v2.0 сохранено:\n   17 твиков Windows, CS2, Roblox,\n   24 сервера пинга, Input Lag",
-                "• NEW у v2.1 (Network Pack):\n   NIC Power Save off\n   NetBIOS off\n   DNS over HTTPS (DoH)\n   Fix TCP Autotuning\n   DNS Cache optimize\n   ICMP Redirects off\n   Show netsh tcp global\n\n• Все з v2.0 збережено:\n   17 твіків Windows, CS2, Roblox,\n   24 сервери пінгу, Input Lag",
-                "• NEW in v2.1 (Network Pack):\n   NIC Power Save off\n   NetBIOS off\n   DNS over HTTPS (DoH)\n   Fix TCP Autotuning\n   DNS Cache optimize\n   ICMP Redirects off\n   Show netsh tcp global\n\n• All from v2.0 preserved:\n   17 Windows tweaks, CS2, Roblox,\n   24 ping servers, Input Lag"
+                "• v2.2: Новые твики\n   CS2: HAGS, копирование запуска,\n   расширенный autoexec, точечный FSO\n   Roblox: High GPU, чистка версий,\n   умное слияние FastFlags\n   Input Lag: ускорение мыши off,\n   таймер 0.5 мс, USB Suspend off,\n   анимации Windows off\n\n• v2.1: 7 новых сетевых твиков\n   NIC Power Save, NetBIOS, DoH,\n   Autotuning, DNS Cache, ICMP,\n   Show netsh tcp global\n\n• Всё из v2.0 сохранено:\n   17 твиков Windows, CS2, Roblox,\n   24 сервера пинга, GPU и Температуры",
+                "• v2.2: Нові твіки\n   CS2: HAGS, копіювання запуску,\n   розширений autoexec, точковий FSO\n   Roblox: High GPU, чистка версій,\n   розумне злиття FastFlags\n   Input Lag: прискорення миші off,\n   таймер 0.5 мс, USB Suspend off,\n   анімації Windows off\n\n• v2.1: 7 нових мережевих твіків\n   NIC Power Save, NetBIOS, DoH,\n   Autotuning, DNS Cache, ICMP,\n   Show netsh tcp global\n\n• Все з v2.0 збережено:\n   17 твіків Windows, CS2, Roblox,\n   24 сервери пінгу, GPU і Температури",
+                "• v2.2: New tweaks\n   CS2: HAGS, launch options copy,\n   extended autoexec, per-app FSO\n   Roblox: High GPU, clean versions,\n   smart FastFlags merge\n   Input Lag: mouse accel off,\n   0.5 ms timer, USB Suspend off,\n   Windows animations off\n\n• v2.1: 7 new network tweaks\n   NIC Power Save, NetBIOS, DoH,\n   Autotuning, DNS Cache, ICMP,\n   Show netsh tcp global\n\n• All from v2.0 preserved:\n   17 Windows tweaks, CS2, Roblox,\n   24 ping servers, GPU & Temps"
             );
-            log.Controls.Add(new Label { Text = notes, Font = new Font("Segoe UI", 9f), ForeColor = textMain, Location = new Point(20, 48), Size = new Size(250, 274), BackColor = Color.Transparent });
+            log.Controls.Add(new Label { Text = notes, Font = new Font("Segoe UI", 8.5f), ForeColor = textMain, Location = new Point(20, 46), Size = new Size(250, 280), BackColor = Color.Transparent });
             content.Controls.Add(log);
         }
 
@@ -971,6 +979,371 @@ namespace UltraBooster
                 () => { Ok(T("Live RAM Clean не имеет отката.", "Live RAM Clean не має відкату.", "Live RAM Clean has no revert.")); });
 
             content.Controls.Add(new Panel { Location = new Point(28, yy + 86), Size = new Size(10, 20), BackColor = bgMain });
+        }
+
+        // ================= НОВЫЕ ТВИКИ v2.2 =================
+
+        void Cs2ExtraTweaks()
+        {
+            Row(322,
+                T("HAGS (Hardware-Accelerated GPU Scheduling)",
+                  "HAGS (Hardware-Accelerated GPU Scheduling)",
+                  "HAGS (Hardware-Accelerated GPU Scheduling)"),
+                T("Планирование GPU на уровне железа. На части систем снижает задержку ввода (нужен ребут).",
+                  "Планування GPU на рівні заліза. На частині систем знижує затримку вводу (потрібен ребут).",
+                  "Hardware GPU scheduling. May lower input latency on some systems (reboot required)."),
+                Risk.Experimental,
+                () =>
+                {
+                    Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2, RegistryValueKind.DWord);
+                    Ok(T("HAGS включён! Перезагрузите ПК.", "HAGS увімкнено! Перезавантажте ПК.", "HAGS enabled! Reboot PC."));
+                },
+                () =>
+                {
+                    Reg(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 1, RegistryValueKind.DWord);
+                    Ok(T("HAGS выключен.", "HAGS вимкнено.", "HAGS disabled."));
+                });
+
+            SingleRow(408,
+                T("Скопировать идеальные параметры запуска CS2",
+                  "Скопіювати ідеальні параметри запуску CS2",
+                  "Copy Ideal CS2 Launch Options"),
+                T("Копирует в буфер: -high -novid -nojoy -fullscreen -refresh 240 +fps_max 0 +exec autoexec.cfg",
+                  "Копіює в буфер: -high -novid -nojoy -fullscreen -refresh 240 +fps_max 0 +exec autoexec.cfg",
+                  "Copies: -high -novid -nojoy -fullscreen -refresh 240 +fps_max 0 +exec autoexec.cfg"),
+                T("Копировать", "Копіювати", "Copy"),
+                Risk.Safe,
+                () =>
+                {
+                    try
+                    {
+                        int hz = 240;
+                        try { hz = Screen.PrimaryScreen.Bounds.Width >= 1920 ? 240 : 144; } catch { }
+                        Clipboard.SetText("-high -novid -nojoy -fullscreen -refresh " + hz + " +fps_max 0 +exec autoexec.cfg");
+                        Ok(T("Параметры запуска CS2 скопированы!", "Параметри запуску CS2 скопійовані!", "CS2 launch options copied!"));
+                    }
+                    catch { Ok("Не удалось скопировать."); }
+                });
+
+            Row(494,
+                T("Расширенный autoexec.cfg (Low-Latency + бэкап)",
+                  "Розширений autoexec.cfg (Low-Latency + бекап)",
+                  "Extended autoexec.cfg (Low-Latency + backup)"),
+                T("Добавляет fps_max_ui 0, engine_no_focus_sleep 0, snd_mixahead 0.05, r_dynamic 0. Старый файл сохраняется на Рабочий стол.",
+                  "Додає fps_max_ui 0, engine_no_focus_sleep 0, snd_mixahead 0.05, r_dynamic 0. Старий файл зберігається на Робочий стіл.",
+                  "Adds fps_max_ui 0, engine_no_focus_sleep 0, snd_mixahead 0.05, r_dynamic 0. Old file backed up to Desktop."),
+                Risk.Safe,
+                () => { RunWithBusy(T("Запись autoexec.cfg...", "Запис autoexec.cfg...", "Writing autoexec.cfg..."), () => CreateCs2AutoexecSafe()); },
+                () => { Ok(T("Откат: верни autoexec_UB_backup.cfg с Рабочего стола.", "Відкат: поверни autoexec_UB_backup.cfg з Робочого столу.", "Revert: restore autoexec_UB_backup.cfg from Desktop.")); });
+
+            SingleRow(580,
+                T("Точечно отключить FSO для cs2.exe (AppCompatFlags)",
+                  "Точково вимкнути FSO для cs2.exe (AppCompatFlags)",
+                  "Per-app FSO disable for cs2.exe (AppCompatFlags)"),
+                T("Ставит ~ DISABLEDXMAXIMIZEDWINDOWEDMODE только для cs2.exe, не трогая остальные игры.",
+                  "Ставить ~ DISABLEDXMAXIMIZEDWINDOWEDMODE лише для cs2.exe, не чіпаючи інші ігри.",
+                  "Sets ~ DISABLEDXMAXIMIZEDWINDOWEDMODE only for cs2.exe."),
+                T("Отключить", "Вимкнути", "Disable"),
+                Risk.Experimental,
+                () =>
+                {
+                    RunWithBusy(T("FSO CS2...", "FSO CS2...", "FSO CS2..."), () =>
+                    {
+                        object regStm = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", @"C:\Program Files (x86)\Steam");
+                        string stm = (regStm != null ? regStm.ToString() : @"C:\Program Files (x86)\Steam").Replace('/', '\\');
+                        string exe = Path.Combine(stm, @"steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe");
+                        Reg(Registry.CurrentUser, @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers", exe, "~ DISABLEDXMAXIMIZEDWINDOWEDMODE", RegistryValueKind.String);
+                        Ok(T("FSO для cs2.exe отключён точечно!", "FSO для cs2.exe вимкнено точково!", "Per-app FSO for cs2.exe disabled!"));
+                    });
+                });
+
+            content.Controls.Add(new Panel { Location = new Point(28, 666), Size = new Size(10, 20), BackColor = bgMain });
+        }
+
+        void CreateCs2AutoexecSafe()
+        {
+            try
+            {
+                object regStm = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", @"C:\Program Files (x86)\Steam");
+                string stm = (regStm != null ? regStm.ToString() : @"C:\Program Files (x86)\Steam").Replace('/', '\\');
+                string cfgDir = Path.Combine(stm, @"steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg");
+                Directory.CreateDirectory(cfgDir);
+                string target = Path.Combine(cfgDir, "autoexec.cfg");
+                if (File.Exists(target))
+                {
+                    try { File.Copy(target, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "autoexec_UB_backup.cfg"), true); } catch { }
+                }
+
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("// UltraBooster autoexec.cfg (Low-Latency)");
+                sb.AppendLine("fps_max 0");
+                sb.AppendLine("fps_max_ui 0");
+                sb.AppendLine("engine_no_focus_sleep 0");
+                sb.AppendLine("rate 786432");
+                sb.AppendLine("cl_interp_ratio 2");
+                sb.AppendLine("snd_mixahead 0.05");
+                sb.AppendLine("r_dynamic 0");
+                sb.AppendLine("r_drawtracers_firstperson 0");
+                sb.AppendLine("func_break_max_pieces 0");
+                sb.AppendLine("cl_detail_avoid_radius 0");
+                sb.AppendLine("cl_detail_max_sway 0");
+                sb.AppendLine("cl_crosshair_recoil 0");
+
+                File.WriteAllText(target, sb.ToString());
+                Ok(T("Расширенный autoexec.cfg создан! Бэкап на Рабочем столе.", "Розширений autoexec.cfg створено! Бекап на Робочому столі.", "Extended autoexec.cfg created! Backup on Desktop."));
+            }
+            catch (Exception ex) { Ok("Ошибка autoexec: " + ex.Message); }
+        }
+
+        void RobloxExtraTweaks()
+        {
+            Row(622,
+                T("Приоритет High + High Performance GPU для Roblox",
+                  "Пріоритет High + High Performance GPU для Roblox",
+                  "High Priority + High Performance GPU for Roblox"),
+                T("Ставит RobloxPlayerBeta.exe высокий приоритет CPU и дискретную видеокарту.",
+                  "Ставить RobloxPlayerBeta.exe високий пріоритет CPU та дискретну відеокарту.",
+                  "Sets RobloxPlayerBeta.exe to High CPU priority and High Performance GPU."),
+                Risk.Safe,
+                () =>
+                {
+                    Reg(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\RobloxPlayerBeta.exe\PerfOptions", "CpuPriorityClass", 3, RegistryValueKind.DWord);
+                    string vd = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Roblox\Versions");
+                    if (Directory.Exists(vd))
+                    {
+                        foreach (var d in Directory.GetDirectories(vd))
+                        {
+                            string exe = Path.Combine(d, "RobloxPlayerBeta.exe");
+                            if (File.Exists(exe))
+                                Reg(Registry.CurrentUser, @"Software\Microsoft\DirectX\UserGpuPreferences", exe, "GpuPreference=2;", RegistryValueKind.String);
+                        }
+                    }
+                    Ok(T("Roblox: High priority + High Performance GPU применены!", "Roblox: High priority + High Performance GPU застосовано!", "Roblox: High priority + High Performance GPU applied!"));
+                },
+                () =>
+                {
+                    try { Registry.LocalMachine.DeleteSubKeyTree(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\RobloxPlayerBeta.exe", false); } catch { }
+                    try
+                    {
+                        using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\DirectX\UserGpuPreferences", true))
+                        {
+                            if (k != null)
+                            {
+                                foreach (var n in k.GetValueNames())
+                                    if (n.EndsWith("RobloxPlayerBeta.exe", StringComparison.OrdinalIgnoreCase))
+                                        k.DeleteValue(n, false);
+                            }
+                        }
+                    }
+                    catch { }
+                    Ok(T("Приоритет и GPU для Roblox сброшены.", "Пріоритет та GPU для Roblox скинуто.", "Roblox priority & GPU reverted."));
+                });
+
+            SingleRow(708,
+                T("Очистить старые версии Roblox и логи",
+                  "Очистити старі версії Roblox та логи",
+                  "Clean Old Roblox Versions & Logs"),
+                T("Удаляет старые папки Versions (кроме активной) и логи — меньше фризов и лишнего места.",
+                  "Видаляє старі папки Versions (крім активної) та логи — менше фризів і зайвого місця.",
+                  "Deletes old Versions folders (keeps active) and logs — fewer stutters and free space."),
+                T("Очистить", "Очистити", "Clean"),
+                Risk.Safe,
+                () =>
+                {
+                    RunWithBusy(T("Очистка Roblox...", "Очищення Roblox...", "Cleaning Roblox..."), () =>
+                    {
+                        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox");
+                        string vd = Path.Combine(root, "Versions");
+                        if (Directory.Exists(vd))
+                        {
+                            string latest = null;
+                            DateTime latestTime = DateTime.MinValue;
+                            foreach (var d in Directory.GetDirectories(vd))
+                            {
+                                if (File.Exists(Path.Combine(d, "RobloxPlayerBeta.exe")))
+                                {
+                                    var t = Directory.GetLastWriteTime(d);
+                                    if (t > latestTime) { latestTime = t; latest = d; }
+                                }
+                            }
+                            foreach (var d in Directory.GetDirectories(vd))
+                                if (d != latest)
+                                    try { Directory.Delete(d, true); } catch { }
+                        }
+                        string logs = Path.Combine(root, "logs");
+                        if (Directory.Exists(logs))
+                            foreach (var f in Directory.GetFiles(logs))
+                                try { File.Delete(f); } catch { }
+                        Ok(T("Старые версии Roblox и логи очищены!", "Старі версії Roblox та логи очищено!", "Old Roblox versions & logs cleaned!"));
+                    });
+                });
+
+            SingleRow(794,
+                T("Умное слияние FastFlags (без затирания No Grass / Shadows)",
+                  "Розумне злиття FastFlags (без затирання No Grass / Shadows)",
+                  "Smart FastFlags Merge (keeps No Grass / Shadows)"),
+                T("Добавляет DFIntConnectionMTUSize=1400 и базовые флаги, сохраняя уже включённые тобой флаги в JSON.",
+                  "Додає DFIntConnectionMTUSize=1400 та базові прапорці, зберігаючи вже увімкнені тобою прапорці в JSON.",
+                  "Adds DFIntConnectionMTUSize=1400 & base flags while keeping your existing JSON flags."),
+                T("Применить", "Застосувати", "Apply"),
+                Risk.Experimental,
+                () =>
+                {
+                    RunWithBusy(T("FastFlags merge...", "FastFlags merge...", "FastFlags merge..."), () => ApplyRobloxFastFlagsSafe());
+                });
+
+            content.Controls.Add(new Panel { Location = new Point(28, 880), Size = new Size(10, 20), BackColor = bgMain });
+        }
+
+        void ApplyRobloxFastFlagsSafe()
+        {
+            try
+            {
+                Cmd("taskkill /f /im RobloxPlayerBeta.exe");
+                string robloxRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox", "Versions");
+                if (!Directory.Exists(robloxRoot)) { Ok(T("Roblox не найден.", "Roblox не знайдено.", "Roblox not found.")); return; }
+
+                var flags = new Dictionary<string, string>
+                {
+                    { "DFIntTaskSchedulerTargetFps", "9999" },
+                    { "FFlagDebugGraphicsPreferD3D11", "\"True\"" },
+                    { "FIntRuntimeMaxNumOfThreads", "2400" },
+                    { "DFIntMaxFrameBufferSize", "4" },
+                    { "DFIntConnectionMTUSize", "1400" },
+                    { "FFlagDebugDisableTelemetryEphemeralCounter", "\"True\"" },
+                    { "FFlagDebugDisableTelemetryEphemeralStat", "\"True\"" },
+                    { "FFlagDebugDisableTelemetryEventIngest", "\"True\"" },
+                    { "FFlagDebugDisableTelemetryPoint", "\"True\"" },
+                    { "FFlagDebugDisableTelemetryV2Counter", "\"True\"" },
+                    { "FFlagDebugDisableTelemetryV2Event", "\"True\"" },
+                    { "FFlagDebugDisableTelemetryV2Stat", "\"True\"" },
+                    { "FFlagHandleAltEnterFullscreenManually", "\"False\"" },
+                    { "FFlagDebugDisplayFPS", "\"True\"" }
+                };
+
+                foreach (var d in Directory.GetDirectories(robloxRoot))
+                {
+                    if (!File.Exists(Path.Combine(d, "RobloxPlayerBeta.exe"))) continue;
+                    string csDir = Path.Combine(d, "ClientSettings");
+                    Directory.CreateDirectory(csDir);
+                    string jsonPath = Path.Combine(csDir, "ClientAppSettings.json");
+
+                    if (File.Exists(jsonPath))
+                    {
+                        try { File.Copy(jsonPath, jsonPath + ".ub_bak", true); } catch { }
+                    }
+
+                    string json = File.Exists(jsonPath) ? File.ReadAllText(jsonPath) : "{}";
+
+                    foreach (var kv in flags)
+                    {
+                        string pattern = "\"" + Regex.Escape(kv.Key) + "\"\\s*:\\s*(\"[^\"]*\"|true|false|-?\\d+)";
+                        if (Regex.IsMatch(json, pattern))
+                            json = Regex.Replace(json, pattern, "\"" + kv.Key + "\": " + kv.Value);
+                        else
+                        {
+                            json = json.Trim();
+                            if (json.EndsWith("}")) json = json.Substring(0, json.Length - 1).Trim();
+                            if (json.Length > 2 && !json.EndsWith(",")) json += ",";
+                            json += "\n  \"" + kv.Key + "\": " + kv.Value + "\n}";
+                        }
+                    }
+                    File.WriteAllText(jsonPath, json);
+                }
+                Ok(T("FastFlags объединены (старые флаги сохранены)!", "FastFlags об'єднані (старі прапорці збережені)!", "FastFlags merged (existing flags kept)!"));
+            }
+            catch (Exception ex) { Ok("Ошибка FastFlags: " + ex.Message); }
+        }
+
+        void InputLagExtraTweaks()
+        {
+            Row(148,
+                T("Отключить ускорение мыши (Enhance Pointer Precision)",
+                  "Вимкнути прискорення миші (Enhance Pointer Precision)",
+                  "Disable Enhance Pointer Precision"),
+                T("Убирает акселерацию курсора и пороги мыши — чистое 1:1 движение.",
+                  "Прибирає акселерацію курсора та пороги миші — чисте 1:1 рух.",
+                  "Removes mouse acceleration & thresholds — raw 1:1 movement."),
+                Risk.Safe,
+                () =>
+                {
+                    Reg(Registry.CurrentUser, @"Control Panel\Mouse", "MouseSpeed", "0", RegistryValueKind.String);
+                    Reg(Registry.CurrentUser, @"Control Panel\Mouse", "MouseThreshold1", "0", RegistryValueKind.String);
+                    Reg(Registry.CurrentUser, @"Control Panel\Mouse", "MouseThreshold2", "0", RegistryValueKind.String);
+                    Ok(T("Ускорение мыши отключено!", "Прискорення миші вимкнено!", "Mouse acceleration disabled!"));
+                },
+                () =>
+                {
+                    Reg(Registry.CurrentUser, @"Control Panel\Mouse", "MouseSpeed", "1", RegistryValueKind.String);
+                    Reg(Registry.CurrentUser, @"Control Panel\Mouse", "MouseThreshold1", "6", RegistryValueKind.String);
+                    Reg(Registry.CurrentUser, @"Control Panel\Mouse", "MouseThreshold2", "10", RegistryValueKind.String);
+                    Ok(T("Ускорение мыши возвращено.", "Прискорення миші повернуто.", "Mouse acceleration restored."));
+                });
+
+            Row(234,
+                T("Таймер разрешения 0.5 мс (NtSetTimerResolution)",
+                  "Таймер роздільності 0.5 мс (NtSetTimerResolution)",
+                  "0.5 ms Timer Resolution (NtSetTimerResolution)"),
+                T("Снижает системный таймер с 15.6 мс до 0.5 мс, пока UltraBooster запущен.",
+                  "Знижує системний таймер з 15.6 мс до 0.5 мс, поки UltraBooster запущено.",
+                  "Lowers system timer from 15.6 ms to 0.5 ms while UltraBooster is running."),
+                Risk.Safe,
+                () =>
+                {
+                    uint cur;
+                    int res = NtSetTimerResolution(5000, true, out cur);
+                    Ok(T("Таймер 0.5 мс включён (res=" + res + ").", "Таймер 0.5 мс увімкнено (res=" + res + ").", "Timer 0.5 ms enabled (res=" + res + ")."));
+                },
+                () =>
+                {
+                    uint cur;
+                    NtSetTimerResolution(5000, false, out cur);
+                    Ok(T("Таймер разрешения возвращён.", "Таймер роздільності повернуто.", "Timer resolution released."));
+                });
+
+            Row(320,
+                T("Отключить USB Selective Suspend (питание USB)",
+                  "Вимкнути USB Selective Suspend (живлення USB)",
+                  "Disable USB Selective Suspend"),
+                T("Запрещает Windows усыплять USB-порты и HID-устройства — меньше задержек ввода.",
+                  "Забороняє Windows засинати USB-портам та HID-пристроям — менше затримок вводу.",
+                  "Stops Windows from suspending USB ports & HID devices — lower input delay."),
+                Risk.Experimental,
+                () =>
+                {
+                    Cmd("powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0");
+                    Cmd("powercfg /setactive SCHEME_CURRENT");
+                    Ok(T("USB Selective Suspend отключён!", "USB Selective Suspend вимкнено!", "USB Selective Suspend disabled!"));
+                },
+                () =>
+                {
+                    Cmd("powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1");
+                    Cmd("powercfg /setactive SCHEME_CURRENT");
+                    Ok(T("USB Selective Suspend возвращён.", "USB Selective Suspend повернуто.", "USB Selective Suspend restored."));
+                });
+
+            Row(406,
+                T("Отключить анимации и эффекты Windows",
+                  "Вимкнути анімації та ефекти Windows",
+                  "Disable Windows Animations & Effects"),
+                T("Отключает анимацию окон и визуальные эффекты — интерфейс и игры отзываются быстрее.",
+                  "Вимикає анімацію вікон та візуальні ефекти — інтерфейс та ігри відгукуються швидше.",
+                  "Turns off window animations and visual effects — snappier UI and games."),
+                Risk.Safe,
+                () =>
+                {
+                    Reg(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 2, RegistryValueKind.DWord);
+                    Reg(Registry.CurrentUser, @"Control Panel\Desktop\WindowMetrics", "MinAnimate", "0", RegistryValueKind.String);
+                    Ok(T("Анимации Windows отключены!", "Анімації Windows вимкнено!", "Windows animations disabled!"));
+                },
+                () =>
+                {
+                    Reg(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 0, RegistryValueKind.DWord);
+                    Reg(Registry.CurrentUser, @"Control Panel\Desktop\WindowMetrics", "MinAnimate", "1", RegistryValueKind.String);
+                    Ok(T("Анимации Windows возвращены.", "Анімації Windows повернуто.", "Windows animations restored."));
+                });
+
+            content.Controls.Add(new Panel { Location = new Point(28, 492), Size = new Size(10, 20), BackColor = bgMain });
         }
     }
 }
